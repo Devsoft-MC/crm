@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New customer · Nexovant Insurance CRM</title>
+  <title>Import policy PDF · Nexovant Insurance CRM</title>
   <style>
     :root {
       color-scheme:light;
@@ -147,19 +147,20 @@
     section,.actions { padding:clamp(16px,4vw,24px); }
     section + section,.actions { border-top:1px solid var(--line); }
     .actions { background:#f0f6fa; border-radius:0 0 13px 13px; }
-    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
-    .heading,.actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
     label { font-size:.875rem; font-weight:650; display:block; }
-    input,select,button { min-height:44px; font:inherit; border-radius:7px; padding:8px 12px; }
-    input,select { display:block; width:100%; border:1px solid #abb9ca; margin-top:5px; background:white; color:inherit; }
+    input,button { min-height:44px; font:inherit; border-radius:7px; padding:8px 12px; }
+    input { display:block; width:100%; border:1px solid #abb9ca; margin-top:5px; background:white; color:inherit; }
     button { border:1px solid var(--line); background:white; color:var(--brand); font-weight:650; cursor:pointer; }
     button[type=submit] { background:var(--brand); color:white; border-color:var(--brand); margin-left:auto; }
     :focus-visible { outline:3px solid #1779ad; outline-offset:2px; }
-    fieldset { margin:14px 0 0; padding:0 14px 14px; border:1px solid var(--line); border-radius:8px; min-width:0; }
-    legend { padding:0 6px; font-size:.875rem; font-weight:650; }
-    fieldset button { margin-top:12px; }
+    button:disabled { opacity:.65; cursor:wait; }
     #feedback { font-weight:600; color:var(--brand); }
     #feedback[data-error] { color:#a32735; }
+    #policy-fields { margin:12px 0 0; }
+    #policy-fields div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:12px; padding-block:8px; border-bottom:1px solid var(--line); }
+    #policy-fields dt { font-size:.875rem; font-weight:650; }
+    #policy-fields dd { margin:0; overflow-wrap:anywhere; }
     @media (max-width:1050px) {
       .workspace { grid-template-columns:minmax(0,1fr); max-width:670px; }
       .intro { padding-top:0; }
@@ -271,7 +272,6 @@
       .module-nav details::details-content { transition:none; }
     }
     @media (max-width:525px) {
-      .fields { grid-template-columns:1fr; }
       :root { --header-height:58px; }
     }
   </style>
@@ -315,40 +315,24 @@
   </nav>
   <main class="workspace">
     <div class="intro">
-      <h1 tabindex="-1">New customer</h1>
-      <p class="note">Local preview. Use sample data. Entries are cleared when you reload.</p>
+      <h1 tabindex="-1">Import policy PDF</h1>
+      <p class="note">Read an issued United India motor policy and review its details. The PDF stays in your browser.</p>
     </div>
-    <form id="customer-form">
-      <section aria-labelledby="customer-heading">
-        <h2 id="customer-heading">Customer information</h2>
-        <div class="fields">
-          <label>Customer name <input name="customerName" required maxlength="150" autocomplete="off"></label>
-          <label>Mobile number <input name="mobile" required type="tel" maxlength="24" autocomplete="off" placeholder="e.g. +91 90000 00001"></label>
-          <label>Customer category
-            <select name="category">
-              <option selected>Individual</option>
-              <option>Corporate</option>
-              <option>Fleet Owner</option>
-              <option>Dealer</option>
-              <option>Referral Partner</option>
-            </select>
-          </label>
-        </div>
-      </section>
-      <section aria-labelledby="contacts-heading">
-        <div class="heading">
-          <div>
-            <h2 id="contacts-heading">Alternate contacts</h2>
-            <p class="note">Optional</p>
-          </div>
-          <button id="add-contact" type="button">Add alternate contact</button>
-        </div>
-        <div id="contacts"></div>
+    <form id="policy-upload">
+      <section>
+        <label for="policy-file">Policy PDF</label>
+        <input id="policy-file" type="file" accept=".pdf,application/pdf" aria-describedby="file-hint" required>
+        <p class="note" id="file-hint">Two-page standalone Own Damage schedule, up to 5 MB.</p>
       </section>
       <div class="actions">
         <p id="feedback" role="status"></p>
-        <button type="submit">Test save</button>
+        <button type="submit">Extract details</button>
       </div>
+      <section id="policy-results" aria-labelledby="results-heading" hidden>
+        <h2 id="results-heading">Extracted details</h2>
+        <p class="note">Compare these values with the PDF. This test does not save records.</p>
+        <dl id="policy-fields"></dl>
+      </section>
     </form>
     <section class="module-preview" id="module-preview" aria-labelledby="module-title" hidden>
       <h1 id="module-title" tabindex="-1"></h1>
@@ -357,16 +341,6 @@
     </section>
   </main>
   </div>
-  <template id="contact-template">
-    <fieldset>
-      <legend>Alternate contact</legend>
-      <div class="fields">
-        <label>Contact name <input name="contactName" required maxlength="150" autocomplete="off"></label>
-        <label>Contact number <input name="contactNumber" type="tel" maxlength="24" required autocomplete="off"></label>
-      </div>
-      <button type="button" data-remove>Remove contact</button>
-    </fieldset>
-  </template>
   <script>
     const modules = {
       dashboard: { title: 'Dashboard', description: 'Dashboard preview.' },
@@ -375,7 +349,8 @@
       settings: { title: 'Settings', description: 'Masters', items: ['Tenants', 'Branches', 'Users', 'Roles and permissions', 'Reference lists'] }
     };
     const navigation = document.querySelector('#module-nav');
-    if (new URLSearchParams(location.search).get('menu') === 'bottom') {
+    const isStandalonePreview = location.pathname.endsWith('/new-customer.html');
+    if (isStandalonePreview && new URLSearchParams(location.search).get('menu') === 'bottom') {
       navigation.closest('.app-layout').dataset.menu = 'bottom';
     }
     const navStack = navigation.querySelector('.nav-stack');
@@ -390,12 +365,12 @@
     const previewTitle = document.querySelector('#module-title');
     const previewDescription = document.querySelector('#module-description');
     const previewItems = document.querySelector('#module-items');
-    const form = document.querySelector('#customer-form');
-    const contacts = document.querySelector('#contacts');
-    const addContact = document.querySelector('#add-contact');
-    const template = document.querySelector('#contact-template');
+    const form = document.querySelector('#policy-upload');
+    const policyFile = document.querySelector('#policy-file');
+    const extractButton = form.querySelector('button[type=submit]');
+    const results = document.querySelector('#policy-results');
+    const policyFields = document.querySelector('#policy-fields');
     const feedback = document.querySelector('#feedback');
-    const testMobiles = new Set();
 
     function updateHighlight() {
       const active = navStack.querySelector('summary[data-active], a[aria-current="page"]');
@@ -509,63 +484,100 @@
       feedback.toggleAttribute('data-error', isError);
     }
 
-    function normalizeMobile(value) {
-      const compact = value.trim().replace(/[\s()-]/g, '');
-      const match = /^(?:(?:\+?91)|0091)?([0-9]{10})$/.exec(compact);
-      return match ? '+91' + match[1] : null;
+    function extractFields(schedule, premium) {
+      if (!/private car standalone own damage/i.test(schedule) ||
+          !/United India Insurance Company Limited/i.test(premium)) return null;
+
+      const field = (text, pattern) => pattern.exec(text)?.[1]?.trim() ?? '';
+      const registration = field(schedule, /Registration Number\s*:?\s*([A-Z]{2}\s*-?\s*\d{2}\s*-?\s*[A-Z]{1,3}\s*-?\s*\d{4})/i);
+      const thirdParty = /Existing TP Policy Details\s*:\s*Policy No Insurer Name Insurer Address Policy Start Date Policy End date\s*([A-Z0-9]+)\s+.+?\s+\d{2}\/\d{2}\/\d{4}\s+(\d{2}\/\d{2}\/\d{4})/i.exec(premium);
+      return [
+        ['Insurer', 'United India Insurance Company Limited'],
+        ['Coverage', 'Standalone Own Damage'],
+        ['Policy number', field(schedule, /Policy Number\s*:\s*([A-Z0-9]+)/i)],
+        ['Insured name', field(schedule, /Insured Name\s*\/\s*ID\s*:\s*([^/]+?)\s*\/\s*\d+/i)],
+        ['Insured mobile', field(schedule, /Telephone:\s*Mobile:\s*(\+?\d{10,13})(?!\d)/i)],
+        ['Vehicle registration', registration.replace(/[\s-]/g, '').toUpperCase()],
+        ['Vehicle make and model', field(schedule, /Vehicle Make\s*&\s*Model\s*:?\s*(.+?)\s+Type Of Body/i)],
+        ['Manufacture year', field(schedule, /Year Of Manufacture\s*:?\s*(?:Vehicle Weight\s*\(Kg\.\)\s*)?((?:19|20)\d{2})\b/i)],
+        ['Registration date', field(schedule, /Registration Date\s*:?\s*(\d{2}\/\d{2}\/\d{4})/i)],
+        ['Fuel type', field(schedule, /Type Of Body\s*\/\s*Fuel Type\s*:?\s*[A-Z ]+\s*\/\s*([A-Z]+)/i)],
+        ['Chassis number', field(schedule, /Chassis Number\s*:?\s*([A-HJ-NPR-Z0-9]{17})\b/i)],
+        ['Engine number', field(schedule, /Obsolete Vehicle\s*&\s*Engine Number\s*:?\s*(?:Yes|No)\s*&\s*([A-Z0-9]+)\b/i)],
+        ['Insured Declared Value (₹)', field(schedule, /LPG Kit Total\s+(?:Co-\s*Insurance Details\s+)?[\d,]+\s+(?:[\d,]+\s+){5}([\d,]+)\b/i)],
+        ['Own Damage start', field(schedule, /Insurance Start Date\s*&\s*Time\s*:\s*(\d{2}\/\d{2}\/\d{4})/i)],
+        ['Own Damage expiry', field(schedule, /Insurance expiry Date\s*&\s*Time\s*:\s*(\d{2}\/\d{2}\/\d{4})/i)],
+        ['Gross Own Damage premium (₹)', field(premium, /Gross OD\s*([\d,]+\.\d{2})/i)],
+        ['Total payable premium (₹)', field(premium, /TOTAL PAYABLE PREMIUM\s*([\d,]+\.\d{2})/i)],
+        ['Existing Third Party policy number', thirdParty?.[1] ?? ''],
+        ['Existing Third Party expiry', thirdParty?.[2] ?? ''],
+      ];
     }
 
-    addContact.addEventListener('click', () => {
-      const contact = template.content.firstElementChild.cloneNode(true);
-      contacts.append(contact);
-      contact.querySelector('input').focus();
-      showFeedback('');
-    });
+    const pdfJsUrl = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/';
+    async function readPolicyPdf(file) {
+      const pdfJs = await import(pdfJsUrl + 'pdf.mjs');
+      pdfJs.GlobalWorkerOptions.workerSrc = pdfJsUrl + 'pdf.worker.mjs';
+      const task = pdfJs.getDocument({
+        data: new Uint8Array(await file.arrayBuffer()),
+        enableXfa: false,
+        isEvalSupported: false,
+        useWasm: false,
+      });
+      try {
+        const pdf = await task.promise;
+        if (pdf.numPages !== 2) return null;
+        const pages = await Promise.all([1, 2].map(async number => {
+          const page = await pdf.getPage(number);
+          const { items } = await page.getTextContent();
+          return items.map(item => item.str ?? '').join(' ').replace(/\s+/g, ' ').trim();
+        }));
+        return extractFields(...pages);
+      } finally {
+        await task.destroy();
+      }
+    }
 
-    contacts.addEventListener('click', event => {
-      if (!event.target.matches('[data-remove]')) return;
-      event.target.closest('fieldset').remove();
-      addContact.focus();
+    function clearResults() {
+      results.hidden = true;
+      policyFields.replaceChildren();
       showFeedback('');
-    });
+    }
 
-    form.addEventListener('input', () => showFeedback(''));
-    form.addEventListener('submit', event => {
+    policyFile.addEventListener('change', clearResults);
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      const name = form.elements.customerName;
-      const mobile = form.elements.mobile;
-      const normalized = normalizeMobile(mobile.value);
-
-      if (!name.value.trim()) {
-        showFeedback('Enter a customer name.', true);
-        name.focus();
+      const file = policyFile.files[0];
+      if (!file || extractButton.disabled) return;
+      clearResults();
+      if (!file.size || file.size > 5 * 1024 * 1024) {
+        showFeedback('Choose a PDF up to 5 MB.', true);
         return;
       }
-      if (!normalized) {
-        showFeedback('Enter a 10-digit mobile number, optionally with +91.', true);
-        mobile.focus();
-        return;
-      }
-      if (testMobiles.has(normalized)) {
-        showFeedback('A sample customer already uses this mobile number.', true);
-        mobile.focus();
-        return;
-      }
-      for (const contact of contacts.querySelectorAll('fieldset')) {
-        const incomplete = [...contact.querySelectorAll('input')].find(input => !input.value.trim());
-        if (incomplete) {
-          showFeedback('Enter a name and number for each alternate contact.', true);
-          incomplete.focus();
+      policyFile.disabled = extractButton.disabled = true;
+      showFeedback('Reading policy…');
+      try {
+        const fields = await readPolicyPdf(file);
+        if (!fields) {
+          showFeedback('Choose a text-based United India standalone Own Damage policy. Scanned PDFs need OCR.', true);
           return;
         }
+        for (const [label, value] of fields) {
+          const row = document.createElement('div');
+          const name = document.createElement('dt');
+          const detail = document.createElement('dd');
+          name.textContent = label;
+          detail.textContent = value || 'Needs review';
+          row.append(name, detail);
+          policyFields.append(row);
+        }
+        results.hidden = false;
+        showFeedback('Details extracted.');
+      } catch {
+        showFeedback('Could not read the PDF. Check your connection and choose an unlocked PDF.', true);
+      } finally {
+        policyFile.disabled = extractButton.disabled = false;
       }
-
-      testMobiles.add(normalized);
-      const count = contacts.childElementCount;
-      showFeedback(`Test save passed for ${form.elements.category.value} with ${count} alternate ${count === 1 ? 'contact' : 'contacts'}.`);
-      form.reset();
-      contacts.replaceChildren();
-      name.focus();
     });
   </script>
 </body>

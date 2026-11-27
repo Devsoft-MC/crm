@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <ProjectReference Include="..\Nexovant.InsuranceCRM.Shared\Nexovant.InsuranceCRM.Shared.csproj" />
+    <EmbeddedResource Include="../../design/new-customer.html" LogicalName="Nexovant.InsuranceCRM.Web.NewCustomer.html" />
   </ItemGroup>
   <PropertyGroup Condition="'$(EnablePolicyPdfPreview)' == 'true'">
     <DefineConstants>$(DefineConstants);POLICY_PDF_PREVIEW</DefineConstants>

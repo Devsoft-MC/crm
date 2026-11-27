@@ -17,6 +17,14 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAntiforgery();
 app.MapStaticAssets();
+app.MapGet("/", () =>
+{
+    var screen = typeof(App).Assembly.GetManifestResourceStream("Nexovant.InsuranceCRM.Web.NewCustomer.html")
+        ?? throw new InvalidOperationException("The New Customer screen is missing from the web assembly.");
+
+    return Results.Stream(screen, "text/html; charset=utf-8");
+});
+
 #if POLICY_PDF_PREVIEW
 if (app.Environment.IsDevelopment())
 {
