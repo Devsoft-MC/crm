@@ -1,0 +1,70 @@
+<div id="nexovant-search-preview" class="viz-dotted-background">
+  <style>
+    #nexovant-search-preview { padding: clamp(8px,3vw,24px); font: 15px/1.5 system-ui,sans-serif; }
+    #nexovant-search-preview .screen { color-scheme: light dark; --paper: light-dark(#fff,#172122); --ink: light-dark(#142726,#edf7f6); --quiet: light-dark(#496360,#a7c1bf); --line: light-dark(#cbdad7,#485c5a); --main: light-dark(#095b53,#a5e4db); --onmain: light-dark(#fff,#102f2b); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:clamp(14px,4vw,28px); }
+    #nexovant-search-preview h2 { margin:0 0 4px; font-size:22px; font-weight:650; color:var(--ink); }
+    #nexovant-search-preview p { margin:0; }
+    #nexovant-search-preview .meta { color:var(--quiet); font-size:13px; }
+    #nexovant-search-preview form { margin:18px 0; }
+    #nexovant-search-preview label { display:block; margin-bottom:5px; font-weight:600; }
+    #nexovant-search-preview .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    #nexovant-search-preview input, #nexovant-search-preview button { box-sizing:border-box; min-height:44px; border:1px solid var(--line); border-radius:7px; padding:8px 12px; font:inherit; }
+    #nexovant-search-preview input { flex:1 1 180px; min-width:0; background:var(--paper); color:var(--ink); }
+    #nexovant-search-preview button { background:var(--main); color:var(--onmain); border-color:var(--main); font-weight:600; cursor:pointer; }
+    #nexovant-search-preview .open { background:var(--paper); color:var(--main); border-color:var(--line); }
+    #nexovant-search-preview .result { border-top:1px solid var(--line); padding-top:12px; justify-content:space-between; }
+    #nexovant-search-preview strong { display:block; }
+    #nexovant-search-preview [data-details] { margin-top:12px; }
+  </style>
+  <section class="screen" aria-labelledby="nexovant-search-heading">
+    <h2 id="nexovant-search-heading">Customer search</h2>
+    <p class="meta">All branches in your tenant</p>
+    <form>
+      <label for="nexovant-search-query">Mobile or vehicle registration number</label>
+      <div class="row">
+        <input id="nexovant-search-query" type="search" value="KA01AB1234" aria-describedby="nexovant-search-example" required>
+        <button type="submit">Search</button>
+      </div>
+      <p id="nexovant-search-example" class="meta">Examples: 90000 00001 or KA01AB1234</p>
+    </form>
+    <div class="row result">
+      <div aria-live="polite">
+        <strong data-title>KA01AB1234</strong>
+        <p data-caption class="meta">Ananya Rao · Bengaluru Central</p>
+      </div>
+      <button class="open" type="button" aria-controls="nexovant-search-details" aria-expanded="false">Open customer</button>
+    </div>
+    <div id="nexovant-search-details" data-details hidden>
+      <strong>Ananya Rao</strong>
+      <p>90000 00001 · Bengaluru Central</p>
+      <p class="meta">Vehicle: KA01AB1234</p>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('nexovant-search-preview');
+      const form = root.querySelector('form');
+      const input = root.querySelector('input');
+      const title = root.querySelector('[data-title]');
+      const caption = root.querySelector('[data-caption]');
+      const details = root.querySelector('[data-details]');
+      const open = root.querySelector('.open');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const query = input.value.toUpperCase().replace(/[\s-]/g, '');
+        const vehicle = query === 'KA01AB1234';
+        const mobile = /^(?:\+?91)?9000000001$/.test(query);
+        title.textContent = vehicle ? 'KA01AB1234' : mobile ? 'Ananya Rao' : 'No match found';
+        caption.textContent = vehicle ? 'Ananya Rao · Bengaluru Central'
+          : mobile ? '90000 00001 · Bengaluru Central' : 'Check the mobile or vehicle registration number.';
+        open.hidden = !vehicle && !mobile;
+        details.hidden = true;
+        open.setAttribute('aria-expanded', 'false');
+      });
+      open.addEventListener('click', () => {
+        details.hidden = !details.hidden;
+        open.setAttribute('aria-expanded', String(!details.hidden));
+      });
+    })();
+  </script>
+</div>

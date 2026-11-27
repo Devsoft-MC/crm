@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New customer · Nexovant Insurance CRM</title>
+  <style>
+    :root {
+      color-scheme:light;
+      font:16px/1.5 "Avenir Next", Inter, system-ui, sans-serif;
+      color:#142b40;
+      background:#0b3048;
+      --muted:#50667a;
+      --line:#dbe6ee;
+      --brand:#065b8a;
+      --header-height:72px;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(105deg,#0a2d44 0%,#0a3c58 43%,#066b99 80%,#087bac 100%);
+    }
+    header { border-bottom:1px solid rgba(195,234,251,.18); color:#f4fbff; }
+    .brandbar,.workspace { max-width:1240px; margin:auto; padding-inline:clamp(18px,4vw,52px); }
+    .brandbar { min-height:var(--header-height); display:flex; align-items:center; justify-content:space-between; gap:16px; font-weight:680; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark {
+      display:grid;
+      place-items:center;
+      width:32px;
+      height:32px;
+      border:1px solid #66c5ed;
+      border-radius:9px;
+      color:#eafaff;
+      background:#17678c;
+    }
+    .workspace {
+      display:grid;
+      grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
+      align-items:start;
+      gap:clamp(26px,5vw,68px);
+      padding-block:clamp(34px,8vw,106px);
+    }
+    .intro { color:#f3fbff; padding-top:clamp(8px,4vw,42px); }
+    .app-layout { max-width:1500px; margin:auto; display:flex; align-items:flex-start; }
+    .app-layout > main { flex:1; min-width:0; }
+    .module-nav {
+      position:sticky;
+      top:16px;
+      width:224px;
+      flex:none;
+      height:calc(100dvh - var(--header-height) - 33px);
+      overflow:auto;
+      scrollbar-width:thin;
+      margin:16px 0 16px clamp(18px,3vw,44px);
+      padding:9px;
+      border:1px solid rgba(168,226,253,.32);
+      border-radius:26px;
+      background:linear-gradient(166deg,rgba(117,186,228,.25),rgba(13,51,83,.32) 52%,rgba(5,30,54,.46));
+      -webkit-backdrop-filter:blur(18px) saturate(125%);
+      backdrop-filter:blur(18px) saturate(125%);
+      box-shadow:inset 0 1px rgba(218,245,255,.16),0 16px 36px rgba(0,25,45,.18);
+      transition:width 220ms ease;
+    }
+    .module-nav[data-collapsed] { width:64px; border-radius:32px; }
+    .nav-stack { position:relative; isolation:isolate; display:flex; flex-direction:column; min-height:100%; }
+    .nav-main { display:grid; gap:4px; }
+    .nav-emblem {
+      display:grid;
+      place-items:center;
+      flex:none;
+      width:40px;
+      height:40px;
+      margin:3px 2px 20px;
+      border:1px solid #76b0d4;
+      border-radius:50%;
+      color:#eefaff;
+      background:linear-gradient(145deg,#599ac2,#285b84);
+      box-shadow:inset 0 1px 1px #b2d8f2,0 4px 10px #123750;
+      font-weight:700;
+    }
+    .nav-highlight {
+      position:absolute;
+      z-index:-1;
+      top:0;
+      left:0;
+      width:var(--highlight-width,100%);
+      height:var(--highlight-height,44px);
+      border-radius:22px 9px 9px 22px;
+      background:linear-gradient(105deg,#177fae,#1554a0);
+      box-shadow:0 3px 9px #092f55;
+      transform:translate(var(--highlight-x,0px),var(--highlight-y,0px));
+      transition:transform 240ms cubic-bezier(.2,.75,.25,1);
+      pointer-events:none;
+    }
+    .module-nav a,.module-nav summary {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height:44px;
+      padding:7px 10px;
+      border-radius:9px;
+      color:#f0faff;
+      text-decoration:none;
+      font-size:.875rem;
+      font-weight:600;
+      letter-spacing:.01em;
+      cursor:pointer;
+    }
+    .module-nav :is(a[aria-current="page"],summary[data-active]) { color:#fff; }
+    .module-nav :is(a,summary):hover:not([aria-current="page"],[data-active]) { background:#24526a; }
+    .module-nav :is(a,summary):focus-visible { outline:2px solid #b7ecff; outline-offset:-2px; }
+    .module-nav summary { list-style:none; }
+    .module-nav summary::-webkit-details-marker { display:none; }
+    .nav-icon { flex:0 0 24px; text-align:center; font-size:1.15rem; line-height:1; }
+    .nav-caption { white-space:nowrap; }
+    .nav-group { margin:3px 0 6px 20px; padding-left:9px; }
+    .nav-group a { min-height:40px; font-size:.8125rem; }
+    .nav-group a[aria-current="page"] { background:#24526a; }
+    @supports selector(details::details-content) and (interpolate-size:allow-keywords) {
+      .module-nav details::details-content {
+        interpolate-size:allow-keywords;
+        block-size:0;
+        overflow:clip;
+        transition:block-size 200ms ease,content-visibility 200ms allow-discrete;
+      }
+      .module-nav details[open]::details-content { block-size:auto; }
+    }
+    .module-nav[data-collapsed] :is(.nav-group,.nav-caption) { display:none; }
+    .menu-backdrop { display:none; }
+    .module-preview { grid-column:1/-1; color:#f3fbff; }
+    .module-preview ul { padding-left:1.25rem; }
+    [hidden] { display:none !important; }
+    h1,h2,p { margin:0; }
+    h1 { font-size:clamp(2.5rem,5vw,4.3rem); line-height:1.05; letter-spacing:-.055em; font-weight:650; }
+    h2 { font-size:1.15rem; }
+    .note { color:var(--muted); font-size:.875rem; margin-top:4px; }
+    .intro .note { color:#c1dfef; margin-top:16px; max-width:31ch; }
+    form {
+      border:1px solid var(--line);
+      border-top:4px solid #28a8de;
+      border-radius:14px;
+      background:#fbfdff;
+      box-shadow:0 22px 55px rgba(2,28,46,.28);
+    }
+    section,.actions { padding:clamp(16px,4vw,24px); }
+    section + section,.actions { border-top:1px solid var(--line); }
+    .actions { background:#f0f6fa; border-radius:0 0 13px 13px; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
+    .heading,.actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+    label { font-size:.875rem; font-weight:650; display:block; }
+    input,select,button { min-height:44px; font:inherit; border-radius:7px; padding:8px 12px; }
+    input,select { display:block; width:100%; border:1px solid #abb9ca; margin-top:5px; background:white; color:inherit; }
+    button { border:1px solid var(--line); background:white; color:var(--brand); font-weight:650; cursor:pointer; }
+    button[type=submit] { background:var(--brand); color:white; border-color:var(--brand); margin-left:auto; }
+    :focus-visible { outline:3px solid #1779ad; outline-offset:2px; }
+    fieldset { margin:14px 0 0; padding:0 14px 14px; border:1px solid var(--line); border-radius:8px; min-width:0; }
+    legend { padding:0 6px; font-size:.875rem; font-weight:650; }
+    fieldset button { margin-top:12px; }
+    #feedback { font-weight:600; color:var(--brand); }
+    #feedback[data-error] { color:#a32735; }
+    @media (max-width:1050px) {
+      .workspace { grid-template-columns:minmax(0,1fr); max-width:670px; }
+      .intro { padding-top:0; }
+    }
+    @media (max-width:720px) {
+      .module-nav {
+        position:fixed;
+        top:calc(var(--header-height) + 10px);
+        left:8px;
+        z-index:4;
+        width:min(260px,calc(100% - 40px));
+        height:calc(100dvh - var(--header-height) - 22px);
+        margin:0;
+        background:linear-gradient(166deg,rgba(37,94,134,.58),rgba(8,36,64,.68));
+      }
+      .menu-backdrop:not([hidden]) { display:block; position:fixed; inset:0; z-index:3; background:rgba(1,18,32,.64); }
+      .app-layout { display:block; padding-left:66px; }
+    }
+    .app-layout[data-menu="bottom"] { display:block; padding-left:0; }
+    .app-layout[data-menu="bottom"] > main { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+    .app-layout[data-menu="bottom"] .module-nav {
+      position:fixed;
+      top:auto;
+      bottom:calc(12px + env(safe-area-inset-bottom));
+      left:50%;
+      z-index:4;
+      width:min(610px,calc(100% - 20px));
+      height:auto;
+      margin:0;
+      padding:6px;
+      overflow:visible;
+      border-radius:22px;
+      transform:translateX(-50%);
+    }
+    .app-layout[data-menu="bottom"] .nav-stack {
+      --dock-icon-size:36px;
+      --dock-icon-rise:12px;
+      flex-direction:row;
+      align-items:center;
+      gap:6px;
+      min-height:0;
+    }
+    .app-layout[data-menu="bottom"] .nav-emblem { width:36px; height:36px; margin:0; }
+    .app-layout[data-menu="bottom"] .nav-main { flex:1; min-width:0; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
+    .app-layout[data-menu="bottom"] .nav-main > details { position:relative; min-width:0; }
+    .app-layout[data-menu="bottom"] :is(.nav-main > a,.nav-main > details > summary) {
+      position:relative;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-end;
+      min-height:52px;
+      padding:5px 2px 6px;
+    }
+    .app-layout[data-menu="bottom"] .nav-icon {
+      position:absolute;
+      top:50%;
+      left:50%;
+      display:grid;
+      place-items:center;
+      width:var(--dock-icon-size);
+      height:var(--dock-icon-size);
+      transform:translate(-50%,-50%);
+      transition:top 240ms cubic-bezier(.2,.75,.25,1),transform 240ms cubic-bezier(.2,.75,.25,1);
+    }
+    .app-layout[data-menu="bottom"] .nav-caption {
+      display:none;
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      font-size:clamp(.625rem,2vw,.75rem);
+      line-height:1.15;
+    }
+    .app-layout[data-menu="bottom"] :is(a[aria-current="page"],summary[data-active]) > .nav-icon {
+      top:calc(-1 * var(--dock-icon-rise));
+      transform:translateX(-50%);
+    }
+    .app-layout[data-menu="bottom"] :is(a[aria-current="page"],summary[data-active]) > .nav-caption {
+      display:block;
+    }
+    .app-layout[data-menu="bottom"] .nav-highlight {
+      width:var(--dock-icon-size);
+      height:var(--dock-icon-size);
+      border:1px solid rgba(178,232,255,.62);
+      border-radius:50%;
+      transform:translate(
+        calc(var(--highlight-x,0px) + (var(--highlight-width,44px) - var(--dock-icon-size)) / 2),
+        calc(var(--highlight-y,0px) - var(--dock-icon-rise))
+      );
+    }
+    .app-layout[data-menu="bottom"] .nav-group {
+      position:absolute;
+      z-index:1;
+      bottom:100%;
+      left:50%;
+      width:164px;
+      max-height:min(55dvh,385px);
+      margin:0;
+      padding:5px;
+      overflow:auto;
+      border:1px solid #5b8baa;
+      border-radius:12px;
+      background:#123650;
+      transform:translateX(-50%);
+    }
+    .app-layout[data-menu="bottom"] .nav-main > details:last-child .nav-group { right:0; left:auto; transform:none; }
+    .app-layout[data-menu="bottom"] details::details-content { overflow:visible; transition:none; }
+    @media (prefers-reduced-motion:reduce) {
+      .module-nav,.nav-highlight,.app-layout[data-menu="bottom"] .nav-icon { transition:none; }
+      .module-nav details::details-content { transition:none; }
+    }
+    @media (max-width:525px) {
+      .fields { grid-template-columns:1fr; }
+      :root { --header-height:58px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brandbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">N</span>Nexovant Insurance CRM</div>
+    </div>
+  </header>
+  <div class="app-layout">
+  <div class="menu-backdrop" hidden></div>
+  <nav id="module-nav" class="module-nav" aria-label="CRM sections" data-collapsed>
+    <div class="nav-stack">
+    <div class="nav-highlight" aria-hidden="true"></div>
+    <div class="nav-emblem" aria-hidden="true">N</div>
+    <div class="nav-main">
+    <a href="#dashboard" aria-label="Dashboard" title="Dashboard"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-caption">Dashboard</span></a>
+    <a href="#customers" aria-current="page" aria-label="Customers" title="Customers"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-caption">Customers</span></a>
+    <details name="crm-navigation">
+      <summary aria-label="Operations"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-caption">Operations</span></summary>
+      <div class="nav-group">
+        <a href="#operations">All operations</a>
+        <a href="#vehicles">Vehicles</a>
+        <a href="#policies">Policies</a>
+        <a href="#renewals">Renewals</a>
+        <a href="#financials">Financials</a>
+        <a href="#commissions">Commissions</a>
+        <a href="#activities">Activities</a>
+        <a href="#documents">Documents</a>
+        <a href="#claims">Claims</a>
+      </div>
+    </details>
+    <a href="#reports" aria-label="Reports" title="Reports"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-caption">Reports</span></a>
+    <details name="crm-navigation">
+      <summary aria-label="Settings"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-caption">Settings</span></summary>
+      <div class="nav-group"><a href="#settings">Masters</a></div>
+    </details>
+    </div>
+    </div>
+  </nav>
+  <main class="workspace">
+    <div class="intro">
+      <h1 tabindex="-1">New customer</h1>
+      <p class="note">Local preview. Use sample data. Entries are cleared when you reload.</p>
+    </div>
+    <form id="customer-form">
+      <section aria-labelledby="customer-heading">
+        <h2 id="customer-heading">Customer information</h2>
+        <div class="fields">
+          <label>Customer name <input name="customerName" required maxlength="150" autocomplete="off"></label>
+          <label>Mobile number <input name="mobile" required type="tel" maxlength="24" autocomplete="off" placeholder="e.g. +91 90000 00001"></label>
+          <label>Customer category
+            <select name="category">
+              <option selected>Individual</option>
+              <option>Corporate</option>
+              <option>Fleet Owner</option>
+              <option>Dealer</option>
+              <option>Referral Partner</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section aria-labelledby="contacts-heading">
+        <div class="heading">
+          <div>
+            <h2 id="contacts-heading">Alternate contacts</h2>
+            <p class="note">Optional</p>
+          </div>
+          <button id="add-contact" type="button">Add alternate contact</button>
+        </div>
+        <div id="contacts"></div>
+      </section>
+      <div class="actions">
+        <p id="feedback" role="status"></p>
+        <button type="submit">Test save</button>
+      </div>
+    </form>
+    <section class="module-preview" id="module-preview" aria-labelledby="module-title" hidden>
+      <h1 id="module-title" tabindex="-1"></h1>
+      <p id="module-description"></p>
+      <ul id="module-items" hidden></ul>
+    </section>
+  </main>
+  </div>
+  <template id="contact-template">
+    <fieldset>
+      <legend>Alternate contact</legend>
+      <div class="fields">
+        <label>Contact name <input name="contactName" required maxlength="150" autocomplete="off"></label>
+        <label>Contact number <input name="contactNumber" type="tel" maxlength="24" required autocomplete="off"></label>
+      </div>
+      <button type="button" data-remove>Remove contact</button>
+    </fieldset>
+  </template>
+  <script>
+    const modules = {
+      dashboard: { title: 'Dashboard', description: 'Dashboard preview.' },
+      operations: { title: 'Operations', items: ['Vehicles', 'Policies', 'Renewals', 'Financials', 'Commissions', 'Activities', 'Documents', 'Claims'] },
+      reports: { title: 'Reports', description: 'Reports preview.' },
+      settings: { title: 'Settings', description: 'Masters', items: ['Tenants', 'Branches', 'Users', 'Roles and permissions', 'Reference lists'] }
+    };
+    const navigation = document.querySelector('#module-nav');
+    if (new URLSearchParams(location.search).get('menu') === 'bottom') {
+      navigation.closest('.app-layout').dataset.menu = 'bottom';
+    }
+    const navStack = navigation.querySelector('.nav-stack');
+    const links = [...navigation.querySelectorAll('a')];
+    const groups = [...navigation.querySelectorAll('details')];
+    const backdrop = document.querySelector('.menu-backdrop');
+    const workspace = document.querySelector('.workspace');
+    const narrowScreen = matchMedia('(max-width: 720px)');
+    const hoverPointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    const intro = document.querySelector('.intro');
+    const preview = document.querySelector('#module-preview');
+    const previewTitle = document.querySelector('#module-title');
+    const previewDescription = document.querySelector('#module-description');
+    const previewItems = document.querySelector('#module-items');
+    const form = document.querySelector('#customer-form');
+    const contacts = document.querySelector('#contacts');
+    const addContact = document.querySelector('#add-contact');
+    const template = document.querySelector('#contact-template');
+    const feedback = document.querySelector('#feedback');
+    const testMobiles = new Set();
+
+    function updateHighlight() {
+      const active = navStack.querySelector('summary[data-active], a[aria-current="page"]');
+      if (!active) return;
+      const row = active.getBoundingClientRect();
+      const stack = navStack.getBoundingClientRect();
+      navStack.style.setProperty('--highlight-x', `${row.left - stack.left}px`);
+      navStack.style.setProperty('--highlight-y', `${row.top - stack.top}px`);
+      navStack.style.setProperty('--highlight-width', `${row.width}px`);
+      navStack.style.setProperty('--highlight-height', `${row.height}px`);
+    }
+
+    function setMenu(expanded, useBackdrop = true) {
+      navigation.toggleAttribute('data-collapsed', !expanded);
+      workspace.inert = narrowScreen.matches && expanded && useBackdrop;
+      backdrop.hidden = !workspace.inert;
+    }
+
+    function showModule(moveFocus = false) {
+      const selected = links.find(link => link.hash === location.hash)
+        || links.find(link => link.hash === '#customers');
+      const key = selected.hash.slice(1);
+      const module = key === 'customers' ? null : modules[key] || { title: selected.textContent.trim() };
+      links.forEach(link => {
+        if (link === selected) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      for (const group of groups) {
+        const active = group.contains(selected);
+        group.querySelector('summary').toggleAttribute('data-active', active);
+        if (active) group.open = true;
+      }
+      updateHighlight();
+      if (moveFocus && narrowScreen.matches) setMenu(false);
+      form.hidden = intro.hidden = Boolean(module);
+      preview.hidden = !module;
+      if (!module) {
+        if (moveFocus) intro.querySelector('h1').focus();
+        return;
+      }
+      previewTitle.textContent = module.title;
+      previewDescription.textContent = module.description || '';
+      previewDescription.hidden = !module.description;
+      previewItems.replaceChildren();
+      for (const name of module.items || []) {
+        const item = document.createElement('li');
+        item.textContent = name;
+        previewItems.append(item);
+      }
+      previewItems.hidden = !module.items;
+      if (moveFocus) previewTitle.focus();
+    }
+
+    navigation.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && hoverPointer.matches) setMenu(true, false);
+    });
+    navigation.addEventListener('pointerleave', event => {
+      const keyboardFocus = navigation.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+      if (event.pointerType === 'mouse' && hoverPointer.matches && !keyboardFocus) setMenu(false);
+    });
+    navigation.addEventListener('focusin', event => {
+      if (event.target.matches(':focus-visible') && navigation.hasAttribute('data-collapsed')) setMenu(true, false);
+    });
+    navigation.addEventListener('focusout', event => {
+      if (!navigation.contains(event.relatedTarget) && !(hoverPointer.matches && navigation.matches(':hover'))) setMenu(false);
+    });
+    function closeMenu() {
+      const group = document.activeElement.closest('.nav-group');
+      if (group) group.parentElement.querySelector('summary').focus();
+      setMenu(false);
+    }
+    backdrop.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !navigation.hasAttribute('data-collapsed')) closeMenu();
+    });
+    for (const group of groups) {
+      group.addEventListener('toggle', updateHighlight);
+      group.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && hoverPointer.matches) group.open = true;
+      });
+      group.addEventListener('pointerleave', event => {
+        const keyboardFocus = group.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+        if (event.pointerType === 'mouse' && hoverPointer.matches && !keyboardFocus) group.open = false;
+      });
+      group.querySelector('summary').addEventListener('click', event => {
+        if (navigation.hasAttribute('data-collapsed')) {
+          event.preventDefault();
+          setMenu(true);
+          group.open = true;
+        } else if (event.pointerType === 'mouse' && hoverPointer.matches) {
+          event.preventDefault();
+          group.open = true;
+        }
+      });
+    }
+    navigation.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (link && narrowScreen.matches && link.hash === (location.hash || '#customers')) closeMenu();
+    });
+    narrowScreen.addEventListener('change', () => setMenu(false));
+    const highlightObserver = new ResizeObserver(updateHighlight);
+    for (const region of [navStack, navigation.querySelector('.nav-main')]) {
+      highlightObserver.observe(region);
+    }
+    setMenu(false);
+    window.addEventListener('hashchange', () => showModule(true));
+    showModule();
+
+    function showFeedback(message, isError = false) {
+      feedback.textContent = message;
+      feedback.toggleAttribute('data-error', isError);
+    }
+
+    function normalizeMobile(value) {
+      const compact = value.trim().replace(/[\s()-]/g, '');
+      const match = /^(?:(?:\+?91)|0091)?([0-9]{10})$/.exec(compact);
+      return match ? '+91' + match[1] : null;
+    }
+
+    addContact.addEventListener('click', () => {
+      const contact = template.content.firstElementChild.cloneNode(true);
+      contacts.append(contact);
+      contact.querySelector('input').focus();
+      showFeedback('');
+    });
+
+    contacts.addEventListener('click', event => {
+      if (!event.target.matches('[data-remove]')) return;
+      event.target.closest('fieldset').remove();
+      addContact.focus();
+      showFeedback('');
+    });
+
+    form.addEventListener('input', () => showFeedback(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = form.elements.customerName;
+      const mobile = form.elements.mobile;
+      const normalized = normalizeMobile(mobile.value);
+
+      if (!name.value.trim()) {
+        showFeedback('Enter a customer name.', true);
+        name.focus();
+        return;
+      }
+      if (!normalized) {
+        showFeedback('Enter a 10-digit mobile number, optionally with +91.', true);
+        mobile.focus();
+        return;
+      }
+      if (testMobiles.has(normalized)) {
+        showFeedback('A sample customer already uses this mobile number.', true);
+        mobile.focus();
+        return;
+      }
+      for (const contact of contacts.querySelectorAll('fieldset')) {
+        const incomplete = [...contact.querySelectorAll('input')].find(input => !input.value.trim());
+        if (incomplete) {
+          showFeedback('Enter a name and number for each alternate contact.', true);
+          incomplete.focus();
+          return;
+        }
+      }
+
+      testMobiles.add(normalized);
+      const count = contacts.childElementCount;
+      showFeedback(`Test save passed for ${form.elements.category.value} with ${count} alternate ${count === 1 ? 'contact' : 'contacts'}.`);
+      form.reset();
+      contacts.replaceChildren();
+      name.focus();
+    });
+  </script>
+</body>
+</html>

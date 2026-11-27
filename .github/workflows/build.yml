@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore Nexovant.InsuranceCRM.sln
+
+      - name: Build
+        run: dotnet build Nexovant.InsuranceCRM.sln --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test Nexovant.InsuranceCRM.sln --configuration Release --no-build
+
+      - name: Publish API
+        run: dotnet publish src/Nexovant.InsuranceCRM.Api/Nexovant.InsuranceCRM.Api.csproj --configuration Release --no-build --output artifacts/api
+
+      - name: Publish Web
+        run: dotnet publish src/Nexovant.InsuranceCRM.Web/Nexovant.InsuranceCRM.Web.csproj --configuration Release --no-build --output artifacts/web
+
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexovant-insurance-crm-api
+          path: artifacts/api
+          if-no-files-found: error
+
+      - name: Upload Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexovant-insurance-crm-web
+          path: artifacts/web
+          if-no-files-found: error

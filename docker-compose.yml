@@ -1,0 +1,58 @@
+name: nexovant-insurance-crm
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api-final
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__ConnectionString: Host=postgres;Port=5432;Database=nexovant_insurance;Username=insurance_admin;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for local development}
+      Cors__AllowedOrigins__0: http://localhost:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web-final
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "8081:8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: nexovant-insurance-postgres
+    environment:
+      POSTGRES_DB: nexovant_insurance
+      POSTGRES_USER: insurance_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for local development}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - insurance-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insurance_admin -d nexovant_insurance"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  insurance-postgres-data:
+
+networks:
+  default:
+    name: nexovant-insurance-network

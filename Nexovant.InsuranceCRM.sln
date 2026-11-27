@@ -1,0 +1,48 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Api", "src\Nexovant.InsuranceCRM.Api\Nexovant.InsuranceCRM.Api.csproj", "{B15ECDA8-159F-4115-97D0-66EF90C95FD0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Application", "src\Nexovant.InsuranceCRM.Application\Nexovant.InsuranceCRM.Application.csproj", "{DF04B146-EA5E-4B40-B9E7-3B25BA4003BA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Domain", "src\Nexovant.InsuranceCRM.Domain\Nexovant.InsuranceCRM.Domain.csproj", "{EE56E178-9C69-49CB-A769-9187DF8D107A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Infrastructure", "src\Nexovant.InsuranceCRM.Infrastructure\Nexovant.InsuranceCRM.Infrastructure.csproj", "{E10AE761-5918-4860-947C-A8BA4681630D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Shared", "src\Nexovant.InsuranceCRM.Shared\Nexovant.InsuranceCRM.Shared.csproj", "{44104222-D5B1-4C8F-8AA4-8C5E3E22AF03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexovant.InsuranceCRM.Web", "src\Nexovant.InsuranceCRM.Web\Nexovant.InsuranceCRM.Web.csproj", "{A5B6B81C-7ACD-462F-A8A5-A121FB974B79}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B15ECDA8-159F-4115-97D0-66EF90C95FD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B15ECDA8-159F-4115-97D0-66EF90C95FD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B15ECDA8-159F-4115-97D0-66EF90C95FD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B15ECDA8-159F-4115-97D0-66EF90C95FD0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DF04B146-EA5E-4B40-B9E7-3B25BA4003BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF04B146-EA5E-4B40-B9E7-3B25BA4003BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF04B146-EA5E-4B40-B9E7-3B25BA4003BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF04B146-EA5E-4B40-B9E7-3B25BA4003BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE56E178-9C69-49CB-A769-9187DF8D107A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE56E178-9C69-49CB-A769-9187DF8D107A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE56E178-9C69-49CB-A769-9187DF8D107A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE56E178-9C69-49CB-A769-9187DF8D107A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E10AE761-5918-4860-947C-A8BA4681630D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E10AE761-5918-4860-947C-A8BA4681630D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E10AE761-5918-4860-947C-A8BA4681630D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E10AE761-5918-4860-947C-A8BA4681630D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44104222-D5B1-4C8F-8AA4-8C5E3E22AF03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44104222-D5B1-4C8F-8AA4-8C5E3E22AF03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44104222-D5B1-4C8F-8AA4-8C5E3E22AF03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44104222-D5B1-4C8F-8AA4-8C5E3E22AF03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A5B6B81C-7ACD-462F-A8A5-A121FB974B79}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5B6B81C-7ACD-462F-A8A5-A121FB974B79}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5B6B81C-7ACD-462F-A8A5-A121FB974B79}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5B6B81C-7ACD-462F-A8A5-A121FB974B79}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

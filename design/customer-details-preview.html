@@ -1,0 +1,123 @@
+<div id="nexovant-customer-preview" class="viz-dotted-background">
+  <style>
+    #nexovant-customer-preview { padding:clamp(8px,3vw,24px); font:15px/1.5 system-ui,sans-serif; color-scheme:light dark; --paper:light-dark(#fff,#172122); --ink:light-dark(#142726,#edf7f6); --quiet:light-dark(#496360,#a7c1bf); --line:light-dark(#cbdad7,#485c5a); --main:light-dark(#095b53,#a5e4db); --onmain:light-dark(#fff,#102f2b); }
+    #nexovant-customer-preview .screen { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:clamp(14px,4vw,28px); }
+    #nexovant-customer-preview h2, #nexovant-customer-preview h3, #nexovant-customer-preview p { margin:0; color:inherit; }
+    #nexovant-customer-preview h2 { font-size:22px; }
+    #nexovant-customer-preview h3 { font-size:17px; }
+    #nexovant-customer-preview .quiet { color:var(--quiet); font-size:13px; }
+    #nexovant-customer-preview .row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    #nexovant-customer-preview .preview { justify-content:flex-start; margin-bottom:10px; }
+    #nexovant-customer-preview .contacts { border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+    #nexovant-customer-preview ul { list-style:none; margin:8px 0 0; padding:0; }
+    #nexovant-customer-preview li { padding:8px 0; border-bottom:1px solid var(--line); }
+    #nexovant-customer-preview form { margin-top:14px; }
+    #nexovant-customer-preview .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:8px; margin-bottom:8px; }
+    #nexovant-customer-preview .actions { justify-content:flex-start; }
+    #nexovant-customer-preview input, #nexovant-customer-preview button, #nexovant-customer-preview select { box-sizing:border-box; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); font:inherit; }
+    #nexovant-customer-preview input { display:block; width:100%; }
+    #nexovant-customer-preview button { color:var(--main); }
+    #nexovant-customer-preview button[type=submit] { background:var(--main); color:var(--onmain); border-color:var(--main); }
+    #nexovant-customer-preview [hidden] { display:none; }
+  </style>
+  <div class="row preview">
+    <label for="nexovant-permission-preview">Preview permission</label>
+    <select id="nexovant-permission-preview">
+      <option value="view">View only</option>
+      <option value="edit">View and edit</option>
+    </select>
+  </div>
+  <section class="screen" aria-labelledby="nexovant-customer-name">
+    <div class="row">
+      <div>
+        <h2 id="nexovant-customer-name">Ananya Rao</h2>
+        <p data-customer-mobile>90000 00001</p>
+        <p class="quiet">Individual · Owning branch: Bengaluru Central</p>
+      </div>
+      <button type="button" data-action="edit" hidden>Edit customer</button>
+    </div>
+    <form data-form="edit" hidden>
+      <div class="fields">
+        <label>Customer name <input name="name" required></label>
+        <label>Mobile number <input name="mobile" type="tel" required></label>
+      </div>
+      <div class="row actions"><button type="submit">Save changes</button><button type="button" data-cancel>Cancel</button></div>
+    </form>
+    <div class="contacts">
+      <div class="row">
+        <h3>Alternate contacts</h3>
+        <button type="button" data-action="contact" hidden>Add alternate contact</button>
+      </div>
+      <ul data-contact-list><li class="row"><strong>Ravi Rao</strong><span>90000 00002</span></li></ul>
+      <form data-form="contact" hidden>
+        <div class="fields">
+          <label>Contact name <input name="name" required></label>
+          <label>Contact number <input name="mobile" type="tel" required></label>
+        </div>
+        <div class="row actions"><button type="submit">Save contact</button><button type="button" data-cancel>Cancel</button></div>
+      </form>
+    </div>
+    <p class="quiet" role="status" data-feedback></p>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('nexovant-customer-preview');
+      const permission = root.querySelector('select');
+      const customer = root.querySelector('h2');
+      const mobile = root.querySelector('[data-customer-mobile]');
+      const feedback = root.querySelector('[data-feedback]');
+      const forms = [...root.querySelectorAll('form')];
+      const actions = [...root.querySelectorAll('[data-action]')];
+      permission.addEventListener('change', () => {
+        actions.forEach(action => { action.hidden = permission.value !== 'edit'; });
+        forms.forEach(form => { form.hidden = true; });
+        feedback.textContent = '';
+      });
+      actions.forEach(action => action.addEventListener('click', () => {
+        const form = forms.find(item => item.dataset.form === action.dataset.action);
+        forms.forEach(item => { item.hidden = item !== form; });
+        feedback.textContent = '';
+        form.reset();
+        if (form.dataset.form === 'edit') {
+          form.elements.name.value = customer.textContent;
+          form.elements.mobile.value = mobile.textContent;
+        }
+        form.elements.name.focus();
+      }));
+      forms.forEach(form => {
+        const trigger = actions.find(action => action.dataset.action === form.dataset.form);
+        form.querySelector('[data-cancel]').addEventListener('click', () => {
+          form.hidden = true;
+          trigger.focus();
+        });
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          if (permission.value !== 'edit') return;
+          const name = form.elements.name.value.trim();
+          const number = form.elements.mobile.value.trim();
+          if (!name || !number) {
+            feedback.textContent = 'Enter a name and phone number.';
+            return;
+          }
+          if (form.dataset.form === 'edit') {
+            customer.textContent = name;
+            mobile.textContent = number;
+            feedback.textContent = 'Customer updated.';
+          } else {
+            const item = document.createElement('li');
+            item.className = 'row';
+            const label = document.createElement('strong');
+            const value = document.createElement('span');
+            label.textContent = name;
+            value.textContent = number;
+            item.append(label, value);
+            root.querySelector('[data-contact-list]').append(item);
+            feedback.textContent = 'Alternate contact added.';
+          }
+          form.hidden = true;
+          trigger.focus();
+        });
+      });
+    })();
+  </script>
+</div>
